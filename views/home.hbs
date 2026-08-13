@@ -1,8 +1,63 @@
-<h1>Employee List</h1>
-<ul>
-  {{#each employees}}
-    <li>
-      <a href="/employee/{{this._id}}">{{this.name}}</a>
-    </li>
-  {{/each}}
-</ul>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure Workforce Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Secure Workforce Portal</a>
+    <div class="header-actions">
+      <span class="role-badge">{{#if isAdmin}}Administrator{{else}}Employee{{/if}}</span>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+        <button class="button secondary" type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    {{#if isAdmin}}
+      <section class="page-heading">
+        <p class="eyebrow">Administrator workspace</p>
+        <h1>Employee administration</h1>
+        <p>Open an employee workspace to update profile details, manage shifts, or work with documents.</p>
+      </section>
+    {{else}}
+      <section class="page-heading">
+        <p class="eyebrow">Employee workspace</p>
+        <h1>My workspace</h1>
+        <p>Your profile, assigned schedule, and documents are available from your workspace.</p>
+      </section>
+    {{/if}}
+
+    {{#if hasEmployees}}
+      <div class="card-grid">
+        {{#each employees}}
+          <article class="card employee-card">
+            <h2>{{this.name}}</h2>
+            {{#if ../isAdmin}}
+              <p>Manage this employee's profile, schedule, and documents.</p>
+              <a class="button" href="/employee/{{this._id}}">Open employee workspace</a>
+            {{else}}
+              <p>View and manage the information available to you.</p>
+              <div class="button-row">
+                <a class="button" href="/employee/{{this._id}}#profile">Profile</a>
+                <a class="button secondary" href="/employee/{{this._id}}#schedule">Schedule</a>
+                <a class="button secondary" href="/employee/{{this._id}}#documents">Documents</a>
+              </div>
+            {{/if}}
+          </article>
+        {{/each}}
+      </div>
+    {{else}}
+      <div class="empty-state">
+        <h2>No employees available</h2>
+        <p>There are no employee workspaces to show.</p>
+      </div>
+    {{/if}}
+  </main>
+</body>
+</html>
