@@ -1,18 +1,28 @@
-<link rel="stylesheet" href="/styles.css">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verification | Secure Workforce Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="card auth-card">
+      <p class="eyebrow">Secure Workforce Portal</p>
+      <h1>Enter verification code</h1>
+      <p>Use the six-digit code from the local application terminal.</p>
 
-<h1>Two Factor Code</h1>
+      {{#if message}}
+        <div class="notice warning" role="alert">{{message}}</div>
+      {{/if}}
 
-{{#if message}}
-<p>{{message}}</p>
-{{/if}}
-
-<form method="post" action="/twofactor">
-    <input type="hidden" name="username" value="{{username}}">
-
-    <p>
-        Code:<br>
-        <input type="text" name="code">
-    </p>
-
-    <button type="submit">Verify</button>
-</form>
+      <form class="stacked-form" method="post" action="/twofactor">
+        <label>Verification code<input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+        <button class="button" type="submit">Verify and sign in</button>
+      </form>
+      <p><a href="/login">Back to login</a></p>
+    </section>
+  </main>
+</body>
+</html>

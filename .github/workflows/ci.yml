@@ -28,7 +28,12 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check authorization.js
           node --check business.js
+          node --check passwords.js
           node --check persistence.js
           node --check emailSystem.js
+          node --check scripts/seed-demo.js
 
+      - name: Run tests
+        run: npm test

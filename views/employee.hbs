@@ -1,55 +1,156 @@
-<link rel="stylesheet" href="/styles.css">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{#if isAdmin}}{{employee.name}}{{else}}My workspace{{/if}} | Secure Workforce Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Secure Workforce Portal</a>
+    <div class="header-actions">
+      <span class="role-badge">{{#if isAdmin}}Administrator{{else}}Employee{{/if}}</span>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+        <button class="button secondary" type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
 
-<h1>{{employee.name}}</h1>
-<img src="/employee/{{employee._id}}/photo" alt="employee photo" width="200">
-<p>Name: {{employee.name}}</p>
-<p>Phone: {{employee.phone}}</p>
-<p><a href="/employee/{{employee._id}}/edit">Edit Details</a></p>
+  <main class="page-shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">{{#if isAdmin}}Employee administration{{else}}My workspace{{/if}}</a>
+      <span aria-hidden="true">/</span>
+      <span>{{employee.name}}</span>
+    </nav>
 
+    {{#if notice}}
+      <div class="notice success" role="status">{{notice}}</div>
+    {{/if}}
 
+    <section class="page-heading">
+      <p class="eyebrow">{{#if isAdmin}}Employee workspace{{else}}My workspace{{/if}}</p>
+      <h1>{{employee.name}}</h1>
+      <p>{{#if isAdmin}}Manage this employee's profile, schedule, and documents.{{else}}View your profile, assigned schedule, and documents.{{/if}}</p>
+    </section>
 
-<h2>Upload Document</h2>
+    <nav class="section-nav" aria-label="Workspace sections">
+      <a href="#profile">Profile</a>
+      <a href="#schedule">Schedule</a>
+      <a href="#documents">Documents</a>
+    </nav>
 
-<form method="post" action="/employee/{{employee._id}}/upload" enctype="multipart/form-data">
-  <p>
-    PDF File:<br>
-    <input type="file" name="document" accept="application/pdf">
-  </p>
+    <section class="card profile-card" id="profile">
+      <div>
+        <p class="eyebrow">Profile</p>
+        <h2>Employee details</h2>
+        <dl class="details-list">
+          <div><dt>Name</dt><dd>{{employee.name}}</dd></div>
+          <div><dt>Phone</dt><dd>{{employee.phone}}</dd></div>
+        </dl>
+        <a class="button" href="/employee/{{employee._id}}/edit">Edit details</a>
+      </div>
+      <img class="employee-photo" src="/employee/{{employee._id}}/photo" alt="Profile image for {{employee.name}}">
+    </section>
 
-  <button type="submit">Upload</button>
-</form>
+    <section class="card" id="schedule">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Schedule</p>
+          <h2>Assigned shifts</h2>
+        </div>
+      </div>
 
-<h2>Documents</h2>
+      {{#if hasShifts}}
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Start</th>
+                <th>End</th>
+                {{#if isAdmin}}<th>Actions</th>{{/if}}
+              </tr>
+            </thead>
+            <tbody>
+              {{#each shifts}}
+                <tr>
+                  <td>{{this.date}}</td>
+                  <td class="{{this.startClass}}">{{this.startTime}}</td>
+                  <td>{{this.endTime}}</td>
+                  {{#if ../isAdmin}}
+                    <td>
+                      {{#if this.canManage}}
+                        <div class="table-actions">
+                          <a href="/employee/{{this.employeeId}}/shift/{{this.shiftId}}/edit">Edit</a>
+                          <form method="post" action="/employee/{{this.employeeId}}/shift/{{this.shiftId}}/delete">
+                            <input type="hidden" name="csrfToken" value="{{this.csrfToken}}">
+                            <button class="link-button danger" type="submit">Delete</button>
+                          </form>
+                        </div>
+                      {{else}}
+                        <span class="muted">{{#if this.isShared}}Shared shift — view only{{else}}View only{{/if}}</span>
+                      {{/if}}
+                    </td>
+                  {{/if}}
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      {{else}}
+        <div class="empty-state compact">
+          <h3>No shifts assigned yet</h3>
+          <p>{{#if isAdmin}}Add the employee's first shift below.{{else}}Your assigned shifts will appear here.{{/if}}</p>
+        </div>
+      {{/if}}
 
-<ul>
-  {{#each documents}}
-    <li>
-      <a href="/document/{{this._id}}">{{this.originalName}}</a>
-    </li>
-  {{/each}}
-</ul>
+      {{#if isAdmin}}
+        <div class="subsection">
+          <h3>Add a shift</h3>
+          <form class="form-grid" method="post" action="/employee/{{employee._id}}/shifts">
+            <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+            <label>Date<input type="date" name="date" required></label>
+            <label>Start time<input type="time" name="startTime" required></label>
+            <label>End time<input type="time" name="endTime" required></label>
+            <button class="button form-action" type="submit">Add shift</button>
+          </form>
+        </div>
+      {{/if}}
+    </section>
 
+    <section class="card" id="documents">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Documents</p>
+          <h2>Employee documents</h2>
+        </div>
+      </div>
 
+      {{#if hasDocuments}}
+        <ul class="document-list">
+          {{#each documents}}
+            <li><a href="/document/{{this._id}}">{{this.originalName}}</a></li>
+          {{/each}}
+        </ul>
+      {{else}}
+        <div class="empty-state compact">
+          <h3>No documents available yet</h3>
+          <p>Uploaded PDF documents will appear here.</p>
+        </div>
+      {{/if}}
 
-
-<p>
-  <a href="/">Back to list</a>
-</p>
-
-<h2>Shifts</h2>
-
-<table border="1" cellpadding="6">
-  <tr>
-    <th>Date</th>
-    <th>Start</th>
-    <th>End</th>
-  </tr>
-
-  {{#each shifts}}
-    <tr>
-      <td>{{this.date}}</td>
-      <td class="{{this.startClass}}">{{this.startTime}}</td>
-      <td>{{this.endTime}}</td>
-    </tr>
-  {{/each}}
-</table>
+      <div class="subsection">
+        <h3>Upload a PDF</h3>
+        <p class="help-text">PDF only, up to 2 MB. Each employee may keep up to five documents.</p>
+        <form class="upload-form" method="post" action="/employee/{{employee._id}}/upload" enctype="multipart/form-data">
+          <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+          <label>Choose document<input type="file" name="document" accept="application/pdf,.pdf" required></label>
+          <button class="button" type="submit">Upload document</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

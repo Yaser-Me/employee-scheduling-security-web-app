@@ -1,21 +1,28 @@
-<link rel="stylesheet" href="/styles.css">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | Secure Workforce Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="card auth-card">
+      <p class="eyebrow">Secure Workforce Portal</p>
+      <h1>Welcome back</h1>
+      <p>Sign in to open your employee or Administrator workspace.</p>
 
-<h1>Login</h1>
+      {{#if message}}
+        <div class="notice warning" role="alert">{{message}}</div>
+      {{/if}}
 
-{{#if message}}
-  <p>{{message}}</p>
-{{/if}}
-
-<form method="post" action="/login">
-  <p>
-    Username:<br>
-    <input type="text" name="username">
-  </p>
-
-  <p>
-    Password:<br>
-    <input type="password" name="password">
-  </p>
-
-  <button type="submit">Login</button>
-</form>
+      <form class="stacked-form" method="post" action="/login">
+        <label>Username<input type="text" name="username" autocomplete="username" required></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="button" type="submit">Continue</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

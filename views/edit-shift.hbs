@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit shift | Secure Workforce Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Secure Workforce Portal</a>
+    <div class="header-actions">
+      <span class="role-badge">Administrator</span>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+        <button class="button secondary" type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="page-shell narrow">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/employee/{{employee._id}}#schedule">{{employee.name}}</a>
+      <span aria-hidden="true">/</span>
+      <span>Edit shift</span>
+    </nav>
+
+    <section class="card">
+      <p class="eyebrow">Schedule</p>
+      <h1>Edit shift</h1>
+      <p>Update the assigned date and working time for {{employee.name}}.</p>
+      <form class="stacked-form" method="post" action="/employee/{{employee._id}}/shift/{{shift._id}}/edit">
+        <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+        <label>Date<input type="date" name="date" value="{{shift.date}}" required></label>
+        <label>Start time<input type="time" name="startTime" value="{{shift.startTime}}" required></label>
+        <label>End time<input type="time" name="endTime" value="{{shift.endTime}}" required></label>
+        <div class="button-row">
+          <button class="button" type="submit">Save shift</button>
+          <a class="button secondary" href="/employee/{{employee._id}}#schedule">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

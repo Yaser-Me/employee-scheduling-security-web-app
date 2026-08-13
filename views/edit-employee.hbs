@@ -1,19 +1,43 @@
-<link rel="stylesheet" href="/styles.css">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit employee | Secure Workforce Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Secure Workforce Portal</a>
+    <div class="header-actions">
+      <span class="role-badge">{{#if isAdmin}}Administrator{{else}}Employee{{/if}}</span>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+        <button class="button secondary" type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
 
-<h1>Edit Employee</h1>
+  <main class="page-shell narrow">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/employee/{{employee._id}}">{{employee.name}}</a>
+      <span aria-hidden="true">/</span>
+      <span>Edit details</span>
+    </nav>
 
-<form method="post" action="/employee/{{employee._id}}/edit">
-  <p>
-    Name:<br>
-    <input type="text" name="name" value="{{employee.name}}">
-  </p>
-
-  <p>
-    Phone:<br>
-    <input type="text" name="phone" value="{{employee.phone}}">
-  </p>
-
-  <button type="submit">Save</button>
-</form>
-
-<p><a href="/employee/{{employee._id}}">Cancel</a></p>
+    <section class="card">
+      <p class="eyebrow">Profile</p>
+      <h1>Edit employee details</h1>
+      <form class="stacked-form" method="post" action="/employee/{{employee._id}}/edit">
+        <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+        <label>Name<input type="text" name="name" value="{{employee.name}}" maxlength="100" required></label>
+        <label>Phone<input type="text" name="phone" value="{{employee.phone}}" pattern="[0-9]{4}-[0-9]{4}" required></label>
+        <div class="button-row">
+          <button class="button" type="submit">Save details</button>
+          <a class="button secondary" href="/employee/{{employee._id}}">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

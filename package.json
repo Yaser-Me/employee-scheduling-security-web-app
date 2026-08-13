@@ -3,8 +3,13 @@
   "type": "commonjs",
   "version": "1.0.0",
   "main": "app.js",
+  "engines": {
+    "node": ">=22.22.2"
+  },
   "scripts": {
-    "start": "node app.js"
+    "start": "node app.js",
+    "test": "node --test",
+    "seed:demo": "node scripts/seed-demo.js"
   },
   "keywords": [],
   "author": "",
@@ -12,10 +17,9 @@
   "dependencies": {
     "cookie-parser": "^1.4.7",
     "express": "^5.2.1",
-    "express-handlebars": "^8.0.1",
-    "mongodb": "^7.1.0",
-    "multer": "^2.1.1",
-    "prompt-sync": "^4.2.0"
+    "express-handlebars": "^8.0.7",
+    "mongodb": "^7.5.0",
+    "multer": "^2.2.0"
   },
-  "description": "Academic employee scheduling web application with authentication, 2FA simulation, session controls, security logging, and protected PDF uploads."
+  "description": "Small academic workforce portal with protected employee profiles, schedules, and documents."
 }
