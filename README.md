@@ -1,4 +1,4 @@
-# Secure Workforce Portal
+# Employee Portal Access Control
 
 A Node.js, Express and MongoDB app where employees see their own profile,
 schedule and documents, and administrators manage them.

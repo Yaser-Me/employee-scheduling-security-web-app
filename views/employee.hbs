@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{#if isAdmin}}{{employee.name}}{{else}}My workspace{{/if}} | Secure Workforce Portal</title>
+  <title>{{#if isAdmin}}{{employee.name}}{{else}}My workspace{{/if}} | Employee Portal</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/">Secure Workforce Portal</a>
+    <a class="brand" href="/">Employee Portal</a>
     <div class="header-actions">
       <span class="role-badge">{{#if isAdmin}}Administrator{{else}}Employee{{/if}}</span>
       <form method="post" action="/logout">

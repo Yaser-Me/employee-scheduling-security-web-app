@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{title}} | Secure Workforce Portal</title>
+  <title>{{title}} | Employee Portal</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{{backUrl}}">Secure Workforce Portal</a>
+    <a class="brand" href="{{backUrl}}">Employee Portal</a>
     {{#if isAuthenticated}}
       <form method="post" action="/logout">
         <input type="hidden" name="csrfToken" value="{{csrfToken}}">
