@@ -1,48 +1,69 @@
 # Secure Workforce Portal
 
-Secure Workforce Portal is a small local application for employee profiles, schedules, photos, and PDF documents. Employees enter their own workspace; Administrators open existing employee workspaces to update details, manage individual shifts, and upload documents.
+A Node.js, Express and MongoDB app where employees see their own profile,
+schedule and documents, and administrators manage them.
 
-The portal enforces those boundaries on the server. Authentication establishes who is signed in, role authorization limits which actions that user may take, and employee ownership checks which record or document the action may target. Hiding a link is never treated as an access-control decision.
+**In an earlier version, any signed-in employee could open, edit and download a
+colleague's records.** This weakness is called broken access control (IDOR). The
+server now checks the role and the owner of the record on every protected
+request.
 
-## Supported workflow
+**About the work:** This started as a Web Technologies II course project, first
+published in May 2026. It was rebuilt in August 2026 with access control and
+tests, and the login protection was improved in December 2026. AI tools were
+used for parts of the code, tests and documentation.
 
-An Administrator signs in with password and simulated two-factor authentication, opens an employee from the administrative directory, updates permitted details, manages that employee's individual schedule, uploads a PDF, and logs out. An Employee then signs in, lands in their own workspace, views their profile and schedule, uploads or downloads their permitted documents, and logs out. Neither role needs to construct database identifiers or hidden routes.
+## Before and after
 
-The product intentionally manages existing employees only. It is not an employee-onboarding or general HR system.
+| Attempt | Earlier version | This version |
+|---|---|---|
+| Alice opens Bob's profile | Opened | Denied (403) |
+| Alice edits Bob's details | Changed | Denied (403), nothing changed |
+| Alice downloads Bob's PDF | Downloaded | Denied (403) |
+| Login with a username that does not exist | Answered in 0 ms, a real one took 124 ms | About 124 ms for both |
+| Many login tries from one address | No limit | Stopped after 8 tries in 15 minutes |
 
-## Run locally
+**[See each problem, fix and proof](docs/security-fixes.md)**
 
-You need Node.js 22.22.2 or newer and a reachable MongoDB server. Use a disposable database for the included demo: the database name must end in `_demo`, and the seed command replaces the portal collections in that database and clears files previously uploaded by this checkout.
+## How access is decided
 
-Install the locked dependencies:
+1. The app checks the session and reads the user's role from the database.
+2. It loads the employee, shift or document from the request.
+3. [`authorization.js`](authorization.js) checks the role and the owner. If no rule
+   allows the action, it is denied.
+4. The decision is saved in the security log, without passwords or codes.
 
-```bash
-npm ci
-```
+The full list of rules is in [AUTHORIZATION.md](AUTHORIZATION.md).
 
-Set the two required environment variables. `MONGO_URI` is the MongoDB connection URI; `MONGO_DB_NAME` is the disposable demo database name. Do not commit either value.
+## Skills and evidence
 
-PowerShell with a local MongoDB server:
+| Skill | What was done | Evidence |
+|---|---|---|
+| Access control (RBAC) | Role and owner checks on every protected request | [authorization.js](authorization.js), [rules](AUTHORIZATION.md) |
+| Fixing vulnerabilities | Problem, fix and proof for two weaknesses | [Security fixes](docs/security-fixes.md) |
+| Web security | CSRF tokens, security headers, login limit, checked PDF uploads | [app.js](app.js), [requestLimit.js](requestLimit.js) |
+| Authentication | Salted scrypt passwords, simulated second factor, sessions that end on logout or lock | [passwords.js](passwords.js), [business.js](business.js) |
+| Log analysis | One denied request, from event to decision | [Denied access example](docs/denied-access-example.md) |
+| Security testing | 76 tests, including attempts to use another employee's records | [Tests](test/), [CI](.github/workflows/ci.yml) |
+
+## Run it
+
+You need Node.js 22.23.5 or newer and MongoDB on your computer. The seed command
+**deletes the data in the demo database** and the uploaded files in this folder,
+so the database name must end in `_demo`.
 
 ```powershell
+npm ci
 $env:MONGO_URI="mongodb://127.0.0.1:27017"
 $env:MONGO_DB_NAME="employee_scheduling_demo"
 npm run seed:demo
 npm start
 ```
 
-Bash with a local MongoDB server:
+In Bash, use `export MONGO_URI="..."` and `export MONGO_DB_NAME="..."`.
 
-```bash
-export MONGO_URI="mongodb://127.0.0.1:27017"
-export MONGO_DB_NAME="employee_scheduling_demo"
-npm run seed:demo
-npm start
-```
-
-Open [http://localhost:8000](http://localhost:8000). After a correct password, the simulated two-factor code is printed in the server terminal.
-
-The seed contains public, fictional accounts:
+Open [http://localhost:8000](http://localhost:8000). The second factor is
+simulated, so the code is printed in the terminal.
 
 | Role | Username | Password |
 |---|---|---|
@@ -50,27 +71,17 @@ The seed contains public, fictional accounts:
 | Employee | `bob` | `BobDemo!2026` |
 | Administrator | `admin` | `AdminDemo!2026` |
 
-## How access is enforced
-
-`authorization.js` holds the deny-by-default role and object policy. Each protected route resolves its employee, shift, photo, or document on the server before the route action proceeds. Employee users are limited to the employee `_id` mapped from their current database account; Administrator permissions are explicit rather than implied by a broad bypass.
-
-Schedule mutations are Administrator-only, require CSRF validation, and must remain within the selected employee workspace. A shift assigned to multiple employees is visible but read-only there so an employee-scoped edit cannot silently change someone else's schedule. The database mutation repeats that scope condition atomically.
-
-Passwords use salted scrypt hashes, with successful legacy-password checks migrated to scrypt. Two-factor challenges are short-lived and single-use. Sessions are stored in MongoDB, expire with rolling activity, and are revoked on logout or account lock. State-changing forms use session-bound CSRF tokens.
-
-Uploaded PDFs are size-, quota-, extension-, MIME-, and signature-checked, stored outside the public directory, and retrieved only through an authorized download route. Allowed and denied security decisions are recorded without passwords, two-factor codes, session keys, CSRF tokens, or document contents. See [AUTHORIZATION.md](AUTHORIZATION.md) for the complete access matrix.
-
-## Validation
-
-The automated tests use isolated in-memory fakes and do not require or modify MongoDB data.
-
-```bash
-npm test
-npm audit
-npm audit --omit=dev
-git diff --check
-```
+Run the tests with `npm test`. They do not need MongoDB.
 
 ## Limits
 
-This is a local learning project, not a production identity platform or HR system. Two-factor messages are printed to the console. Employee onboarding and account administration are not provided. Scheduling is limited to individual one-time shifts; shared legacy shifts are read-only in employee workspaces. PDF inspection is deliberately lightweight, and the document quota coordinates only within one application process. There is no production deployment or production identity-provider claim.
+- This is a local learning project. It was not deployed or tested by an outside
+  security team.
+- 10 wrong passwords lock an account, and there is no unlock page. The login
+  limit slows this down, but someone could still lock another user on purpose.
+- The login limit is kept in memory, so it resets when the app restarts.
+- PDF uploads are checked by size, type and first bytes. They are not scanned for
+  malware.
+- There is no page to add employees.
+
+No open-source license is included.

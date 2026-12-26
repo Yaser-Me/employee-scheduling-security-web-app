@@ -6,6 +6,7 @@ const LEGACY_HASH_PATTERN = /^[0-9a-f]{64}$/i;
 const SCRYPT_PREFIX = "scrypt$16384$8$5$";
 const SALT_PATTERN = /^[0-9a-f]{32}$/i;
 const HASH_PATTERN = /^[0-9a-f]{128}$/i;
+const UNUSED_SALT = "00000000000000000000000000000000";
 
 function derivePassword(password, salt) {
   return new Promise(function (resolve, reject) {
@@ -44,6 +45,11 @@ async function hashPassword(password) {
   return SCRYPT_PREFIX + salt + "$" + hash.toString("hex");
 }
 
+// Does the same slow work as a real check, so a missing user does not answer faster.
+async function doUnusedPasswordCheck(password) {
+  await derivePassword(password, UNUSED_SALT);
+}
+
 async function verifyPassword(storedHash, password) {
   if (typeof storedHash !== "string" || typeof password !== "string") {
     return { ok: false, needsUpgrade: false };
@@ -52,6 +58,11 @@ async function verifyPassword(storedHash, password) {
   if (LEGACY_HASH_PATTERN.test(storedHash)) {
     const legacyHash = crypto.createHash("sha256").update(password).digest("hex");
     const ok = sameHash(storedHash, legacyHash);
+
+    if (!ok) {
+      await doUnusedPasswordCheck(password);
+    }
+
     return {
       ok: ok,
       needsUpgrade: ok
@@ -75,6 +86,7 @@ async function verifyPassword(storedHash, password) {
 }
 
 module.exports = {
+  doUnusedPasswordCheck: doUnusedPasswordCheck,
   hashPassword: hashPassword,
   verifyPassword: verifyPassword
 };

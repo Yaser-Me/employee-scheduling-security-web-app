@@ -430,7 +430,7 @@ test("locking an account revokes its sessions and pending code", async function 
 
     const result = await business.startLogin("alice", "wrong");
 
-    assert.deepEqual(result, { ok: false, message: "account is locked" });
+    assert.deepEqual(result, { ok: false, message: "invalid login" });
     assert.equal(store.users[0].locked, true);
     assert.equal(store.users[0].twoFactorChallenge, "");
     assert.equal(store.sessions.size, 0);

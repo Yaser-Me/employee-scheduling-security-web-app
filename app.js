@@ -9,9 +9,20 @@ const crypto = require("crypto");
 const fs = require("fs");
 
 const { createEmailSystem } = require("./emailSystem");
+const { createRequestLimit } = require("./requestLimit");
 
 
 const app = express();
+app.disable("x-powered-by");
+app.use(function (req, res, next) {
+  res.set({
+    "Content-Security-Policy": "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "same-origin"
+  });
+  next();
+});
 app.use(express.urlencoded({ extended: false, limit: "10kb" }));
 app.use(cookieParser());
 app.use(function (req, res, next) {
@@ -125,6 +136,7 @@ function renderErrorPage(req, res, status, message, backUrl) {
     404: "Not found",
     409: "Shift cannot be changed",
     413: "File too large",
+    429: "Too many attempts",
     500: "Something went wrong"
   };
 
@@ -332,6 +344,20 @@ async function requireCsrf(req, res, next) {
 
 
 
+// 8 tries in 15 minutes is below the 10 wrong passwords that lock an account
+function limitTries() {
+  const isAllowed = createRequestLimit(8, 15 * 60 * 1000);
+
+  return function (req, res, next) {
+    if (isAllowed(req.ip)) {
+      next();
+      return;
+    }
+
+    renderErrorPage(req, res, 429, "Wait 15 minutes, then try again.");
+  };
+}
+
 app.get("/login", function (req, res) {
   let message = "";
 
@@ -345,7 +371,7 @@ app.get("/login", function (req, res) {
 
 
 
-app.post("/login", async function (req, res) {
+app.post("/login", limitTries(), async function (req, res) {
   const username = getFormValue(req, "username").trim();
   const password = getFormValue(req, "password");
 
@@ -383,7 +409,7 @@ app.get("/twofactor", function (req, res) {
   });
 });
 
-app.post("/twofactor", async function (req, res) {
+app.post("/twofactor", limitTries(), async function (req, res) {
   const challengeKey = getUuidCookie(req, "twoFactorChallenge");
   const code = getFormValue(req, "code").trim();
 

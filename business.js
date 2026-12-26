@@ -74,6 +74,11 @@ function createBusiness(persistence, emailSystem) {
     const documentUploadLocks = new Map();
 
     async function passwordMatches(user, password) {
+        if (!user || user.locked) {
+            await passwords.doUnusedPasswordCheck(password);
+            return false;
+        }
+
         const result = await passwords.verifyPassword(user.password, password);
 
         if (result.ok && result.needsUpgrade) {
@@ -93,15 +98,7 @@ function createBusiness(persistence, emailSystem) {
     async function checkLogin(username, password) {
         const user = await persistence.findUser(username);
 
-        if (!user || user.locked) {
-            return false;
-        }
-
-        if (!await passwordMatches(user, password)) {
-            return false;
-        }
-
-        return true;
+        return await passwordMatches(user, password);
     }
 
 
@@ -735,15 +732,12 @@ function createBusiness(persistence, emailSystem) {
     async function startLogin(username, password) {
         const user = await persistence.findUser(username);
 
-        if (!user) {
-            return { ok: false, message: "invalid login" };
-        }
-
-        if (user.locked) {
-            return { ok: false, message: "account is locked" };
-        }
-
+        // The answer is the same for a missing user, a locked user and a wrong password.
         if (!await passwordMatches(user, password)) {
+            if (!user || user.locked) {
+                return { ok: false, message: "invalid login" };
+            }
+
             const failedLogins = await persistence.incrementFailedLogins(username);
 
             if (failedLogins === 3) {
@@ -758,8 +752,6 @@ function createBusiness(persistence, emailSystem) {
                 if (failedLogins === 10) {
                     await emailSystem.sendAccountLockedEmail(user.email);
                 }
-
-                return { ok: false, message: "account is locked" };
             }
 
             return { ok: false, message: "invalid login" };

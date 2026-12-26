@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "main": "app.js",
   "engines": {
-    "node": ">=22.22.2"
+    "node": ">=22.23.5"
   },
   "scripts": {
     "start": "node app.js",
@@ -13,13 +13,13 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "dependencies": {
     "cookie-parser": "^1.4.7",
     "express": "^5.2.1",
-    "express-handlebars": "^8.0.7",
+    "express-handlebars": "^9.0.6",
     "mongodb": "^7.5.0",
     "multer": "^2.2.0"
   },
-  "description": "Small academic workforce portal with protected employee profiles, schedules, and documents."
+  "description": "Secure Workforce Portal: employees can open only their own profile, schedule, and documents."
 }
