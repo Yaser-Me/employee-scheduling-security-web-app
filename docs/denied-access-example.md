@@ -1,44 +1,46 @@
 # Denied access example
 
-A short investigation of the two events in
-[`sample-authorization-events.json`](sample-authorization-events.json). The events are
-sample data with fictional users.
+A short investigation of the three events in
+[`sample-authorization-events.json`](sample-authorization-events.json). They come from a
+real run of the app on 26 December 2026. The users are fictional, and a test
+script sent the requests.
 
-**Question:** Did Alice see Bob's record?
+**Question:** Did Alice or Bob get into each other's records?
 
-**Answer:** No. The server denied the request. Nothing in these two events shows
-that she got in another way.
+**Answer:** No. The server denied all three requests.
 
-## Timeline (UTC, 22 July 2026)
+## Timeline (UTC, 26 December 2026)
 
-| Time | User | Role | Request | Decision | Reason |
-|---|---|---|---|---|---|
-| 00:00:00 | alice | employee | `GET /employee/bbbbbbbbbbbbbbbbbbbbbbbb` | Denied | `outside_employee_scope` |
-| 00:01:00 | admin | admin | `POST /employee/bbbbbbbbbbbbbbbbbbbbbbbb/edit` | Allowed | `admin_permission` |
+| Time | User | What they tried | Decision | Reason |
+|---|---|---|---|---|
+| 07:29:36.696 | alice | Open Bob's profile | Denied | `outside_employee_scope` |
+| 07:29:36.807 | alice | Edit Bob's profile | Denied | `outside_employee_scope` |
+| 07:29:37.281 | bob | Download Alice's PDF | Denied | `outside_employee_scope` |
 
-In the demo data, the ID `bbbb...` belongs to Bob.
+In the demo data, the ID `bbbb...` belongs to Bob and `aaaa...` belongs to Alice.
 
 ## What the events show
 
-- Alice was signed in and asked for a record that is not hers. The role check
-  passed, but the owner check did not.
-- One minute later an administrator was allowed to edit the same record. That
-  is part of the administrator role. The events do not show a link between the two.
+- Both users were signed in as employees, so the role was correct. The owner
+  check stopped them.
+- Alice tried to open the profile and then to edit it. One denied page can be an
+  old link. A direct edit request after it is harder to explain as a mistake,
+  because the app never showed her that edit form.
+- The two requests came 0.1 seconds apart. That is too fast for a person, and
+  here it was the test script.
 
 ## Decision
 
-**Low priority, no sign of data access.** One denied request can be an old link or
-a wrong ID.
+**Suspicious, but no data was opened or changed.** In a real company this would need
+a follow-up with Alice. Bob's single request is lower priority.
 
 ## Next steps
 
-1. Look for more denied requests from Alice. Many different IDs in a short time
-   would look like someone trying IDs one by one.
-2. If there are more, ask Alice about it and check if someone else used her account.
-3. Confirm with the administrator that the edit was planned.
+1. Look for more denied requests from Alice, mainly many different IDs.
+2. Ask Alice about the requests, and check if someone else used her account.
+3. If her account looks stolen, end her sessions and change her password.
 
 ## What the events do not show
 
-- Why Alice opened that address, or if it was really her.
+- Who was really using the accounts.
 - The IP address or device. The app does not save them.
-- What the administrator changed.

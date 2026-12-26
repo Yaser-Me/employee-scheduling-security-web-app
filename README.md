@@ -13,6 +13,10 @@ published in May 2026. It was rebuilt in August 2026 with access control and
 tests, and the login protection was improved in December 2026. AI tools were
 used for parts of the code, tests and documentation.
 
+![Alice gets a 403 page when she opens Bob's record](docs/images/access-denied.png)
+
+*Alice is signed in and tries to open Bob's record.*
+
 ## Before and after
 
 | Attempt | Earlier version | This version |
@@ -24,6 +28,12 @@ used for parts of the code, tests and documentation.
 | Many login tries from one address | No limit | Stopped after 8 tries in 15 minutes |
 
 **[See each problem, fix and proof](docs/security-fixes.md)**
+
+## Administrator view
+
+![An administrator manages Bob's profile and shifts](docs/images/administrator-view.png)
+
+The people in the screenshots are fictional.
 
 ## How access is decided
 
@@ -43,7 +53,7 @@ The full list of rules is in [AUTHORIZATION.md](AUTHORIZATION.md).
 | Fixing vulnerabilities | Problem, fix and proof for two weaknesses | [Security fixes](docs/security-fixes.md) |
 | Web security | CSRF tokens, security headers, login limit, checked PDF uploads | [app.js](app.js), [requestLimit.js](requestLimit.js) |
 | Authentication | Salted scrypt passwords, simulated second factor, sessions that end on logout or lock | [passwords.js](passwords.js), [business.js](business.js) |
-| Log analysis | One denied request, from event to decision | [Denied access example](docs/denied-access-example.md) |
+| Log analysis | Three denied requests, from event to decision | [Denied access example](docs/denied-access-example.md) |
 | Security testing | 76 tests, including attempts to use another employee's records | [Tests](test/), [CI](.github/workflows/ci.yml) |
 
 ## Run it
@@ -81,7 +91,8 @@ Run the tests with `npm test`. They do not need MongoDB.
   limit slows this down, but someone could still lock another user on purpose.
 - The login limit counts correct logins too, and people who share one address
   share the 8 tries. It is kept in memory, so it resets when the app restarts.
-- The tests use a fake database. This version was not tested on a real MongoDB yet.
+- The automated tests use a fake database. The main steps were also tried once in
+  a browser with MongoDB 8.0.40, in December 2026.
 - PDF uploads are checked by size, type and first bytes. They are not scanned for
   malware.
 - There is no page to add employees.

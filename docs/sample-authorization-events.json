@@ -1,8 +1,8 @@
 [
   {
-    "timestamp": "2026-07-22T00:00:00.000Z",
-    "eventId": "11111111-1111-4111-8111-111111111111",
-    "requestId": "22222222-2222-4222-8222-222222222222",
+    "timestamp": "2026-12-26T07:29:36.696Z",
+    "eventId": "b4e85b4a-c255-4c66-abc0-82c64887fb8f",
+    "requestId": "41526209-7f74-4fb1-ba33-10eadab01cf9",
     "eventType": "authorization_decision",
     "outcome": "denied",
     "reason": "outside_employee_scope",
@@ -16,19 +16,35 @@
     "method": "GET"
   },
   {
-    "timestamp": "2026-07-22T00:01:00.000Z",
-    "eventId": "33333333-3333-4333-8333-333333333333",
-    "requestId": "44444444-4444-4444-8444-444444444444",
+    "timestamp": "2026-12-26T07:29:36.807Z",
+    "eventId": "8ee888f5-4e88-4777-ada9-6b5e8a19d30c",
+    "requestId": "5a1174d3-2581-45db-aa31-f2afb179eebf",
     "eventType": "authorization_decision",
-    "outcome": "allowed",
-    "reason": "admin_permission",
-    "username": "admin",
-    "role": "admin",
+    "outcome": "denied",
+    "reason": "outside_employee_scope",
+    "username": "alice",
+    "role": "employee",
     "targetType": "employee",
     "targetId": "bbbbbbbbbbbbbbbbbbbbbbbb",
     "targetEmployeeId": "",
     "action": "edit",
     "url": "/employee/bbbbbbbbbbbbbbbbbbbbbbbb/edit",
     "method": "POST"
+  },
+  {
+    "timestamp": "2026-12-26T07:29:37.281Z",
+    "eventId": "25ef6f9d-2969-4f55-ac3d-3a8cfb992a12",
+    "requestId": "364250e5-90d9-4f3a-83b4-497cd13f043b",
+    "eventType": "authorization_decision",
+    "outcome": "denied",
+    "reason": "outside_employee_scope",
+    "username": "bob",
+    "role": "employee",
+    "targetType": "document",
+    "targetId": "6b2f6ce0bcb638ce3a9c1c1d",
+    "targetEmployeeId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+    "action": "download",
+    "url": "/document/6b2f6ce0bcb638ce3a9c1c1d",
+    "method": "GET"
   }
 ]
