@@ -32,16 +32,17 @@ database and three requests from Alice's session.
 
 **Type:** Observable timing difference ([CWE-208](https://cwe.mitre.org/data/definitions/208.html)).
 
-**Problem.** The password hash is slow on purpose. The app skipped it when the
-username did not exist or the account was locked, so those answers came back
-much faster. A locked account also had its own message.
+**Problem.** The August 2026 rebuild replaced a fast password hash with scrypt,
+which is slow on purpose. That fix created a new problem: the app skipped the
+hash when the username did not exist or the account was locked, so those answers
+came back much faster. A locked account also had its own message.
 
 **Fix.** The app now does the same hash work in every failed login and always
 answers "invalid login".
 
 **Proof.** Middle value of 60 local logins for each case, without a real database:
 
-| Login with a wrong password | Before | After |
+| Login with a wrong password | August 2026 version | Now |
 |---|---:|---:|
 | Username does not exist | 0 ms | 124 ms |
 | Account is locked | 0 ms | 124 ms |

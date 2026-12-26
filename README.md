@@ -20,7 +20,7 @@ used for parts of the code, tests and documentation.
 | Alice opens Bob's profile | Opened | Denied (403) |
 | Alice edits Bob's details | Changed | Denied (403), nothing changed |
 | Alice downloads Bob's PDF | Downloaded | Denied (403) |
-| Login with a username that does not exist | Answered in 0 ms, a real one took 124 ms | About 124 ms for both |
+| Login with a username that does not exist | Answered faster than a real one (August 2026 version) | Same time for both |
 | Many login tries from one address | No limit | Stopped after 8 tries in 15 minutes |
 
 **[See each problem, fix and proof](docs/security-fixes.md)**
@@ -79,7 +79,9 @@ Run the tests with `npm test`. They do not need MongoDB.
   security team.
 - 10 wrong passwords lock an account, and there is no unlock page. The login
   limit slows this down, but someone could still lock another user on purpose.
-- The login limit is kept in memory, so it resets when the app restarts.
+- The login limit counts correct logins too, and people who share one address
+  share the 8 tries. It is kept in memory, so it resets when the app restarts.
+- The tests use a fake database. This version was not tested on a real MongoDB yet.
 - PDF uploads are checked by size, type and first bytes. They are not scanned for
   malware.
 - There is no page to add employees.

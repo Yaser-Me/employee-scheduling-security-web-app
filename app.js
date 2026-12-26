@@ -344,7 +344,7 @@ async function requireCsrf(req, res, next) {
 
 
 
-// 8 tries in 15 minutes is below the 10 wrong passwords that lock an account
+// slows down password guessing, but 10 wrong passwords over time still lock an account
 function limitTries() {
   const isAllowed = createRequestLimit(8, 15 * 60 * 1000);
 
@@ -676,7 +676,7 @@ function startServer() {
   return persistence.connect().then(function () {
     console.log("Connected to MongoDB successfully");
 
-    return app.listen(8000, function () {
+    return app.listen(8000, "127.0.0.1", function () {
       console.log("the server is running at http://localhost:8000");
     });
   }).catch(function (err) {
